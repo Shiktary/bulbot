@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from bulbot.path import interpolate, trace_corners
+from bulbot.path import interpolate, join_strokes, trace_corners
 
 
 def test_includes_both_ends_evenly_spaced():
@@ -61,3 +61,42 @@ def test_trace_rejects_non_positive_spacing(spacing):
 def test_trace_rejects_too_few_corners(corners):
     with pytest.raises(ValueError):
         trace_corners(corners, spacing=1)
+
+
+def test_join_moves_between_strokes_with_led_off():
+    strokes = [[(0, 0), (0, 1)], [(0, 4), (0, 5)]]
+    assert join_strokes(strokes, spacing=1) == [
+        ((0, 0), True),
+        ((0, 1), True),
+        ((0, 2), False),
+        ((0, 3), False),
+        ((0, 4), True),
+        ((0, 5), True),
+    ]
+
+
+def test_join_keeps_moves_within_spacing():
+    strokes = [[(0, 0)], [(30, 40)]]
+    points = [point for point, _ in join_strokes(strokes, spacing=3)]
+    gaps = [math.dist(a, b) for a, b in zip(points, points[1:])]
+    assert max(gaps) <= 3
+    assert gaps == pytest.approx([50 / 17] * 17)
+
+
+def test_join_lights_shared_point_once():
+    strokes = [[(0, 0), (0, 1)], [(0, 1), (0, 2)]]
+    assert join_strokes(strokes, spacing=1) == [
+        ((0, 0), True),
+        ((0, 1), True),
+        ((0, 2), True),
+    ]
+
+
+def test_join_ignores_empty_strokes():
+    assert join_strokes([], spacing=1) == []
+    assert join_strokes([[], [(0, 0)], []], spacing=1) == [((0, 0), True)]
+
+
+def test_join_rejects_non_positive_spacing():
+    with pytest.raises(ValueError):
+        join_strokes([[(0, 0)]], spacing=0)

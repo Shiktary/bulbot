@@ -40,3 +40,32 @@ def trace_corners(corners, spacing):
         points.extend(interpolate(start, end, gaps + 1)[1:])
 
     return points
+
+
+def join_strokes(strokes, spacing):
+    """Join strokes into one arm path of ((row, col), led_on) steps.
+
+    The LED is on along each stroke and off while moving to the next one.
+    Moves are sampled at most `spacing` apart, like the strokes themselves.
+    """
+    if spacing <= 0:
+        raise ValueError("spacing must be positive")
+
+    steps = []
+    for stroke in strokes:
+        if not stroke:
+            continue
+        if steps:
+            last_point, _ = steps[-1]
+            distance = math.dist(last_point, stroke[0])
+            if distance == 0:
+                # Already lit by the previous stroke.
+                stroke = stroke[1:]
+            else:
+                gaps = math.ceil(distance / spacing)
+                move = interpolate(last_point, stroke[0], gaps + 1)
+                # Both ends belong to strokes, so only the middle is dark.
+                steps.extend((point, False) for point in move[1:-1])
+        steps.extend((point, True) for point in stroke)
+
+    return steps
