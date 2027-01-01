@@ -1,16 +1,13 @@
 import numpy as np
 
 def render_dot(shape, center, radius):
-    image = np.zeros(shape, dtype=np.uint8)
-    rows, cols = shape
+    """Draw a sharp disk of brightness 255 around `center` (row, col)."""
+    rows, cols = np.ogrid[:shape[0], :shape[1]]
     center_row, center_col = center
-    for row in range(rows):
-        for col in range(cols):
-            dr = row - center_row
-            dc = col - center_col
-            if dr**2 + dc**2 <= radius**2:
-                image[row, col] = 255
+    distance_squared = (rows - center_row) ** 2 + (cols - center_col) ** 2
 
+    image = np.zeros(shape, dtype=np.uint8)
+    image[distance_squared <= radius**2] = 255
     return image
 
 

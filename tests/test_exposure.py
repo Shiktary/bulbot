@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from bulbot.exposure import accumulate_light, long_exposure
+from bulbot.exposure import accumulate_light, brighter, long_exposure
 
 
 def test_keeps_brightest_pixel():
@@ -34,3 +34,41 @@ def test_accumulate_rejects_no_frames():
 def test_accumulate_rejects_different_shapes():
     with pytest.raises(ValueError):
         accumulate_light([np.zeros((2, 2)), np.ones((1, 1))], gain=1.0)
+
+
+def test_brighter_rejects_different_shapes():
+    with pytest.raises(ValueError):
+        brighter(np.zeros((2, 2)), np.ones((3, 3)))
+    with pytest.raises(ValueError):
+        brighter(np.zeros((2, 2)), np.ones((1, 1)))
+
+
+def test_brighter_does_not_depend_on_argument_order():
+    dark = np.array([[0]], dtype=np.uint8)
+    dim = np.array([[0.7]])
+    assert brighter(dark, dim)[0, 0] == 0.7
+    assert brighter(dim, dark)[0, 0] == 0.7
+
+
+def test_long_exposure_rejects_no_frames():
+    with pytest.raises(ValueError):
+        long_exposure([])
+
+
+def test_long_exposure_accepts_generator():
+    values = [10, 30, 20]
+    frames = (np.array([[value]]) for value in values)
+    assert long_exposure(frames)[0, 0] == 30
+
+
+@pytest.mark.parametrize("dtype", [np.uint8, np.float64])
+def test_long_exposure_keeps_dtype(dtype):
+    frame = np.zeros((2, 2), dtype=dtype)
+    assert long_exposure([frame, frame]).dtype == dtype
+
+
+def test_long_exposure_returns_a_copy():
+    frame = np.zeros((2, 2), dtype=np.uint8)
+    result = long_exposure([frame])
+    result[0, 0] = 255
+    assert frame[0, 0] == 0

@@ -1,21 +1,24 @@
 import numpy as np
 
 def brighter(a, b):
-    rows, cols = a.shape
-    result = np.zeros((rows, cols), dtype=a.dtype)
-    for row in range(rows):
-        for col in range(cols):
-            if a[row, col] > b[row, col]:
-                result[row, col] = a[row, col]
-            else:
-                result[row, col] = b[row, col]
+    """Return the brighter value of two same-sized images at every pixel."""
+    if a.shape != b.shape:
+        raise ValueError("images must have the same shape")
+    return np.maximum(a, b)
 
-    return result
 
 def long_exposure(frames):
-    result = np.zeros(frames[0].shape)
+    """Return the brightest value each pixel reaches over all frames."""
+    result = None
     for frame in frames:
-        result = brighter(result, frame)
+        if result is None:
+            result = frame.copy()
+        else:
+            result = brighter(result, frame)
+
+    if result is None:
+        raise ValueError("at least one frame is required")
+
     return result
 
 
