@@ -1,3 +1,14 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+
 # Test / araç cache'leri
 .pytest_cache/
 .ruff_cache/
@@ -13,3 +24,7 @@ htmlcov/
 .vscode/
 .idea/
 .DS_Store
+
+CLAUDE.md
+AGENT.md
+PLAN.md
