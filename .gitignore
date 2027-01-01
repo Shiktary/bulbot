@@ -1,10 +1,15 @@
-# Python-generated files
-__pycache__/
-*.py[oc]
-build/
-dist/
-wheels/
-*.egg-info
+# Test / araç cache'leri
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 
-# Virtual environments
-.venv
+# Üretilen görseller
+/*.png
+/output/
+
+# Editör / OS
+.vscode/
+.idea/
+.DS_Store
